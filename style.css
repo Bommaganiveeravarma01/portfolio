@@ -152,6 +152,8 @@ nav a:focus-visible { outline-offset: -1px; }
 .education-facts dd { margin: .15rem 0 0; font-weight: 650; }
 .contact { background: var(--background); padding-bottom: clamp(4rem, 9vw, 8rem); }
 .contact-links { display: flex; flex-wrap: wrap; gap: 1rem clamp(1.5rem, 5vw, 4rem); margin-top: 2rem; }
+.contact-links li { min-width: 0; }
+.contact-links .platform { max-width: 100%; overflow-wrap: anywhere; }
 .contact-links img { filter: invert(1); }
 .contact-links .leetcode { filter: var(--leetcode); }
 .footer { padding: 0 0 1.6rem; background: var(--background); color: var(--muted); font-size: .8rem; }
@@ -173,9 +175,25 @@ nav a:focus-visible { outline-offset: -1px; }
   .label-art { min-height: 13rem; }
   .label-layout { gap: clamp(.85rem, 5vw, 2rem); }
 }
+@media (max-width: 35rem) {
+  :root { --header: 8.25rem; }
+  .header-inner {
+    width: calc(100% - 1.25rem); grid-template: "brand actions" 2.75rem "navigation navigation" 1fr / 1fr auto;
+    gap: 0;
+  }
+  .brand { grid-area: brand; }
+  .header-actions { grid-area: actions; }
+  nav {
+    grid-area: navigation; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0; overflow: visible; border-top: 1px solid #ffffff24;
+  }
+  nav a { justify-content: center; min-height: 2.75rem; }
+  nav a[aria-current]::after { inset-inline: 16%; }
+  .motion { width: 2.75rem; height: 2.75rem; }
+}
 @media (max-width: 25rem) {
-  .header-inner { width: calc(100% - 1.25rem); gap: .6rem; }
-  .header-actions { gap: .3rem; }
+  .label-layout { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+  .sample { width: 9rem; padding: 1.05rem; margin-block: .45rem; }
 }
 
 /* The opening frame is present before any motion scripts run. */
@@ -199,6 +217,12 @@ nav a:focus-visible { outline-offset: -1px; }
   .hero-art img { object-position: 60% center; }
   .hero-art::after { background: linear-gradient(0deg, #000 2%, #000c 39%, #000a 62%, #0003 83%, transparent 98%); }
   .hero-detail { color: #d2d5dc; }
+}
+@media (orientation: landscape) and (max-height: 32rem) {
+  .hero { min-height: calc(100svh - var(--header)); padding-block: 1.5rem; }
+  .hero h1 { font-size: clamp(2.75rem, min(9vw, 16svh), 6.25rem); }
+  .hero-role { margin-top: .85rem; }
+  .hero-link { margin-top: .9rem; }
 }
 
 /* One sticky drawing surface follows the natural reading order of this chapter. */
@@ -305,6 +329,14 @@ nav a:focus-visible { outline-offset: -1px; }
   .coding .badge-grid { grid-template-columns: 1fr; }
   .coding .badge-grid li { grid-template-columns: 3.75rem 1fr; align-items: center; align-content: center; column-gap: 1rem; padding: .9rem 1.1rem; }
   .coding .badge-grid img { grid-row: span 2; width: 3.75rem; margin: 0; }
+  @media (min-width: 40rem) {
+    .coding .badge-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+}
+@media (max-width: 25rem) {
+  .coding-profiles .platform { grid-template-columns: minmax(0, 1fr) auto; row-gap: .15rem; }
+  .coding-profiles small { grid-row: 2; }
+  .coding-profiles .out { grid-column: 2; grid-row: 1 / span 2; }
 }
 @media (min-width: 56rem) and (pointer: fine) and (prefers-reduced-motion: reduce) {
   .fractal-backdrop { position: absolute; inset: 0; height: min(100%, 52rem); }
