@@ -1,6 +1,6 @@
 # Veera Varma Bommagani · Engineering Portfolio
 
-A personal portfolio featuring LabelIQ, competitive programming milestones, technical skills, education, and contact details. The scroll sequence travels from a black hole through the Mandelbrot set and a Newton fractal to illustrations of transformer attention. The site includes a motion toggle, keyboard navigation, and still artwork for reduced-motion viewing.
+A personal portfolio featuring LabelIQ, competitive programming milestones, technical skills, education, and contact details. The scroll sequence travels from a black hole through the Mandelbrot set and a Newton fractal to illustrations of transformer attention. The black-hole and Mandelbrot zooms run on phones, tablets, and desktop. The site includes a motion toggle, keyboard navigation, and still artwork for reduced-motion viewing.
 
 ## Local preview
 

@@ -100,11 +100,12 @@
     }
   `;
 
-  const options = matchMedia('(min-width: 56rem) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+  const desktop = matchMedia('(min-width: 56rem) and (pointer: fine)');
+  const motionPreference = matchMedia('(prefers-reduced-motion: no-preference)');
   const root = document.documentElement;
   const header = document.querySelector('.site-header');
 
-  function attachFractal({selector, fieldSelector, fragmentSource, start, target, span, magnification, iterationRange, fadeIn, id}) {
+  function attachFractal({selector, fieldSelector, fragmentSource, start, target, span, magnification, iterationRange, fadeIn, id, compact}) {
     const chapter = document.querySelector(selector);
     const field = chapter?.querySelector(fieldSelector);
     const canvas = field?.querySelector('canvas');
@@ -176,15 +177,26 @@
       if (!frame && tween && visible && !document.hidden && !lost && !failed) frame = requestAnimationFrame(draw);
     }
 
+    function updateCamera() {
+      if (compact && !desktop.matches) {
+        const zoom = Math.pow(3.8, camera.progress);
+        field.style.setProperty('--poster-zoom', zoom.toFixed(4));
+      }
+      schedule();
+    }
+
     function draw(now) {
       frame = 0;
       if (!tween || !visible || document.hidden || lost || failed) return;
-      if (now - lastDraw < 1000 / 30 - 1) { schedule(); return; }
+      const lowPower = desktop.matches ? null : compact;
+      if (now - lastDraw < 1000 / (lowPower ? 24 : 30) - 1) { schedule(); return; }
 
       const width = canvas.clientWidth;
       const height = canvas.clientHeight;
       if (!width || !height) return;
-      const ratio = Math.min(1, Math.sqrt(720000 / (width * height)), 1600 / Math.max(width, height));
+      const pixelBudget = lowPower?.pixels ?? 720000;
+      const edgeLimit = lowPower ? 720 : 1600;
+      const ratio = Math.min(1, Math.sqrt(pixelBudget / (width * height)), edgeLimit / Math.max(width, height));
       const w = Math.max(1, Math.round(width * ratio));
       const h = Math.max(1, Math.round(height * ratio));
       const resized = canvas.width !== w || canvas.height !== h;
@@ -194,12 +206,13 @@
       try {
         if (resized) { canvas.width = w; canvas.height = h; }
         if (!uniforms) initialize();
-        const zoom = Math.pow(magnification, p);
+        const zoom = Math.pow(lowPower?.magnification ?? magnification, p);
+        const [firstIteration, lastIteration] = lowPower?.iterationRange ?? iterationRange;
         gl.viewport(0, 0, w, h);
         gl.uniform2f(uniforms.size, w, h);
         gl.uniform2f(uniforms.center, target[0] + (start[0] - target[0]) / zoom, target[1] + (start[1] - target[1]) / zoom);
         gl.uniform1f(uniforms.span, span / zoom);
-        gl.uniform1i(uniforms.limit, Math.round(iterationRange[0] + (iterationRange[1] - iterationRange[0]) * p));
+        gl.uniform1i(uniforms.limit, Math.round(firstIteration + (lastIteration - firstIteration) * p));
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         if (gl.isContextLost()) return;
 
@@ -219,11 +232,11 @@
     }
 
     function syncMode() {
-      const enable = options.matches && root.dataset.motion === 'on';
+      const enable = motionPreference.matches && (desktop.matches || compact) && root.dataset.motion === 'on';
       if (enable && !tween) {
         camera.progress = 0;
         tween = gsap.to(camera, {
-          progress: 1, ease: 'none', duration: 1, onUpdate: schedule,
+          progress: 1, ease: 'none', duration: 1, onUpdate: updateCamera,
           scrollTrigger: {
             id, trigger: chapter,
             start: () => 'top ' + (header?.offsetHeight || 0) + 'px',
@@ -239,8 +252,12 @@
         cancelFrame();
         field.classList.remove('has-fractal');
         field.style.removeProperty('--fractal-reveal');
+        field.style.removeProperty('--poster-zoom');
         // Keep only the tiny compiled program to make resuming instant.
         if (uniforms && !lost) { canvas.width = 1; canvas.height = 1; }
+      } else if (enable) {
+        lastProgress = -1;
+        updateCamera();
       }
     }
 
@@ -255,7 +272,8 @@
     }).observe(chapter);
     new ResizeObserver(schedule).observe(field);
     new MutationObserver(syncMode).observe(root, {attributes: true, attributeFilter: ['data-motion']});
-    options.addEventListener('change', syncMode);
+    desktop.addEventListener('change', syncMode);
+    motionPreference.addEventListener('change', syncMode);
     document.addEventListener('visibilitychange', () => { if (document.hidden) cancelFrame(); else resumePaint(); });
     canvas.addEventListener('webglcontextlost', (event) => {
       event.preventDefault();
@@ -276,7 +294,8 @@
   attachFractal({
     selector: '#coding', fieldSelector: '.fractal-field', fragmentSource: mandelbrotSource,
     start: [-0.65, 0], target: [-0.743643887, 0.131825904],
-    span: 2.85, magnification: 650, iterationRange: [112, 288], fadeIn: 0.36, id: 'mandelbrot-zoom'
+    span: 2.85, magnification: 650, iterationRange: [112, 288], fadeIn: 0.36, id: 'mandelbrot-zoom',
+    compact: {magnification: 120, iterationRange: [80, 176], pixels: 180000}
   });
   attachFractal({
     selector: '.algorithm-sequence', fieldSelector: '.newton-field', fragmentSource: newtonSource,

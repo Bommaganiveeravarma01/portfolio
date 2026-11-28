@@ -208,9 +208,9 @@ nav a:focus-visible { outline-offset: -1px; }
 .hero-inner { position: relative; z-index: 1; pointer-events: none; }
 .hero-copy :is(h1, p) { width: fit-content; pointer-events: auto; text-shadow: 0 2px 16px #0008; }
 .hero-link { pointer-events: auto; }
-.cosmic-motion .hero-art { cursor: grab; touch-action: pan-y pinch-zoom; }
-.cosmic-motion .hero-art:active { cursor: grabbing; }
-.cosmic-motion .hero-art:focus-visible { outline-offset: -5px; }
+.cosmic-pointer .hero-art { cursor: grab; touch-action: pan-y pinch-zoom; }
+.cosmic-pointer .hero-art:active { cursor: grabbing; }
+.cosmic-pointer .hero-art:focus-visible { outline-offset: -5px; }
 .cosmic-motion .hero-art img, .cosmic-motion .hero-art::after { display: none; }
 @media (max-width: 43rem) {
   .hero { min-height: clamp(29rem, 82svh, 47rem); padding-block: 3.5rem; }
@@ -310,21 +310,21 @@ nav a:focus-visible { outline-offset: -1px; }
 .coding .badge-grid strong { font-size: 1.04rem; line-height: 1.28; }
 .coding .badge-grid small { color: var(--copy); }
 @media (max-width: 55.999rem), (pointer: coarse) {
-  .coding {
+  .cosmic-sequence:not(.cosmic-motion) .coding {
     grid-template: "intro" auto "art" auto "practice" auto "milestones" auto / minmax(0, 1fr);
     padding-block: 2.75rem;
   }
-  .fractal-story { display: contents; }
-  .fractal-intro, .fractal-practice, .fractal-milestones { margin-inline: var(--gutter); }
-  .fractal-intro { grid-area: intro; }
-  .fractal-practice { grid-area: practice; }
-  .fractal-milestones { grid-area: milestones; margin-top: 2.5rem; }
-  .fractal-backdrop {
+  .cosmic-sequence:not(.cosmic-motion) .fractal-story { display: contents; }
+  .cosmic-sequence:not(.cosmic-motion) .fractal-intro, .cosmic-sequence:not(.cosmic-motion) .fractal-practice, .cosmic-sequence:not(.cosmic-motion) .fractal-milestones { margin-inline: var(--gutter); }
+  .cosmic-sequence:not(.cosmic-motion) .fractal-intro { grid-area: intro; }
+  .cosmic-sequence:not(.cosmic-motion) .fractal-practice { grid-area: practice; }
+  .cosmic-sequence:not(.cosmic-motion) .fractal-milestones { grid-area: milestones; margin-top: 2.5rem; }
+  .cosmic-sequence:not(.cosmic-motion) .fractal-backdrop {
     grid-area: art; position: relative; top: auto;
     height: min(82vw, 23rem); margin-block: 1rem 2.5rem;
   }
-  .fractal-field img { object-position: center; }
-  .fractal-field::after { background: linear-gradient(0deg, var(--background), transparent 16%, transparent 83%, var(--background)); }
+  .cosmic-sequence:not(.cosmic-motion) .fractal-field img { object-position: center; }
+  .cosmic-sequence:not(.cosmic-motion) .fractal-field::after { background: linear-gradient(0deg, var(--background), transparent 16%, transparent 83%, var(--background)); }
   .fractal-intro .eyebrow { font-size: .9375rem; }
   .coding .badge-grid { grid-template-columns: 1fr; }
   .coding .badge-grid li { grid-template-columns: 3.75rem 1fr; align-items: center; align-content: center; column-gap: 1rem; padding: .9rem 1.1rem; }
@@ -461,31 +461,57 @@ nav a:focus-visible { outline-offset: -1px; }
   padding-block: clamp(3.75rem, 10svh, 6rem) clamp(4.5rem, 14svh, 8rem);
 }
 @media (max-width: 55.999rem), (pointer: coarse) {
-  .about {
+  .cosmic-sequence:not(.cosmic-motion) .about {
     display: grid; grid-template: "intro" auto "art" auto "interests" auto / minmax(0, 1fr);
     padding-block: 3rem 1.8rem;
   }
-  .about-layout { display: contents; }
-  .about-layout .copy, .about-layout .editorial-list { width: auto; margin-inline: var(--gutter); }
-  .about-layout .copy { grid-area: intro; }
-  .about-layout .editorial-list { grid-area: interests; }
-  .horizon-field {
+  .cosmic-sequence:not(.cosmic-motion) .about-layout { display: contents; }
+  .cosmic-sequence:not(.cosmic-motion) .about-layout .copy, .cosmic-sequence:not(.cosmic-motion) .about-layout .editorial-list { width: auto; margin-inline: var(--gutter); }
+  .cosmic-sequence:not(.cosmic-motion) .about-layout .copy { grid-area: intro; }
+  .cosmic-sequence:not(.cosmic-motion) .about-layout .editorial-list { grid-area: interests; }
+  .cosmic-sequence:not(.cosmic-motion) .horizon-field {
     grid-area: art; position: relative; inset: auto;
     display: grid; grid-template-rows: clamp(11rem, 51vw, 20rem) auto;
     margin-block: 1.25rem 2rem;
   }
-  .horizon-field img, .fractal-field img {
+  .cosmic-sequence:not(.cosmic-motion) .horizon-field img, .cosmic-sequence:not(.cosmic-motion) .fractal-field img {
     position: static; grid-area: 1 / 1; min-height: 0;
   }
-  .horizon-field img { object-position: 77% center; }
-  .horizon-field::after { grid-area: 1 / 1; background: linear-gradient(0deg, var(--background), transparent 14%, transparent 85%, var(--background)); }
-  .fractal-backdrop { height: auto; }
-  .fractal-field { position: relative; display: grid; grid-template-rows: min(82vw, 23rem) auto; }
-  .fractal-field::after { grid-area: 1 / 1; }
-  .cosmic-caption {
+  .cosmic-sequence:not(.cosmic-motion) .horizon-field img { object-position: 77% center; }
+  .cosmic-sequence:not(.cosmic-motion) .horizon-field::after { grid-area: 1 / 1; background: linear-gradient(0deg, var(--background), transparent 14%, transparent 85%, var(--background)); }
+  .cosmic-sequence:not(.cosmic-motion) .fractal-backdrop { height: auto; }
+  .cosmic-sequence:not(.cosmic-motion) .fractal-field { position: relative; display: grid; grid-template-rows: min(82vw, 23rem) auto; }
+  .cosmic-sequence:not(.cosmic-motion) .fractal-field::after { grid-area: 1 / 1; }
+  .cosmic-sequence:not(.cosmic-motion) .cosmic-caption {
     grid-area: 2 / 1; position: static; transform: none;
     width: min(44ch, 100% - var(--gutter) * 2); margin: .65rem auto 0;
   }
+}
+
+@media (max-width: 55.999rem), (pointer: coarse) {
+  .cosmic-motion .cosmic-stage { overflow: hidden; }
+  .cosmic-motion .about-layout {
+    min-height: max(30rem, calc(100svh - var(--header)));
+    gap: 2.25rem; padding-block: 3rem 4rem;
+  }
+  .cosmic-motion .about-layout :is(.copy, .editorial-list) { width: min(100%, 35rem); }
+  .cosmic-motion .fractal-story { row-gap: clamp(2.5rem, 8svh, 4rem); padding-block: 3rem; }
+  .cosmic-motion .horizon-field img { object-position: 61% center; transform-origin: 66% 46%; }
+  .cosmic-motion .horizon-field::after {
+    background: linear-gradient(0deg, #000b, #0004 52%, #0008), linear-gradient(90deg, #0009, transparent 87%);
+  }
+  .cosmic-motion .fractal-field img {
+    object-fit: cover; object-position: center; transform-origin: 68% 49%;
+    transform: scale(var(--poster-zoom, 1));
+  }
+  .cosmic-motion .fractal-field::after {
+    background: linear-gradient(0deg, #000b, #0006 38%, #0008);
+  }
+  .cosmic-motion .cosmic-caption {
+    left: 50%; bottom: .8rem; width: min(44ch, 100% - var(--gutter) * 2);
+    text-shadow: 0 1px 4px #000;
+  }
+  .cosmic-motion :is(.horizon-scale, .fractal-scale) { bottom: .8rem; }
 }
 
 /* In the static layout each chapter owns one shot. Desktop scrolling blends

@@ -15,12 +15,13 @@
   const {gsap, ScrollTrigger} = window;
   if (!stage || !grip || !photo || !fractal || !closing || !gsap || !ScrollTrigger) return;
 
-  const desktop = matchMedia('(min-width: 56rem) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+  const desktop = matchMedia('(min-width: 56rem) and (pointer: fine)');
+  const motionPreference = matchMedia('(prefers-reduced-motion: no-preference)');
   const root = document.documentElement;
   const header = document.querySelector('.site-header');
   const camera = {approach: 0, dive: 0};
   const belowHeader = () => 'top ' + header.offsetHeight + 'px';
-  let motion, input;
+  let motion, input, wide;
 
   function ease(value) {
     const p = Math.max(0, Math.min(1, value));
@@ -77,26 +78,32 @@
   function enableMotion() {
     stage.append(fractal, horizon);
     sequence.classList.add('cosmic-motion');
-    closing.classList.add('attention-motion');
-    input = enablePanning();
+    wide = desktop.matches;
+    sequence.classList.toggle('cosmic-pointer', wide);
+    if (wide) {
+      closing.classList.add('attention-motion');
+      input = enablePanning();
+    }
+    const scrub = wide ? 0.85 : 0.6;
     motion = gsap.context(() => {
       gsap.fromTo(camera, {approach: 0}, {
         approach: 1, ease: 'none', onUpdate: syncCamera,
-        scrollTrigger: {id: 'home-approach', trigger: home, endTrigger: about, start: belowHeader, end: belowHeader, scrub: 0.85}
+        scrollTrigger: {id: 'home-approach', trigger: home, endTrigger: about, start: belowHeader, end: belowHeader, scrub}
       });
       gsap.fromTo(camera, {dive: 0}, {
         dive: 1, ease: 'none', onUpdate: syncCamera,
-        scrollTrigger: {id: 'black-hole-zoom', trigger: about, endTrigger: coding, start: belowHeader, end: belowHeader, scrub: 0.85}
+        scrollTrigger: {id: 'black-hole-zoom', trigger: about, endTrigger: coding, start: belowHeader, end: belowHeader, scrub}
       });
 
-      const wide = closing.querySelector('.attention-wide img');
+      if (!wide) return;
+      const overview = closing.querySelector('.attention-wide img');
       const close = closing.querySelector('.attention-close');
       const detail = close.querySelector('img');
       const transition = gsap.timeline({
         defaults: {ease: 'none'},
         scrollTrigger: {id: 'attention-zoom', trigger: closing, start: belowHeader, end: 'clamp(bottom bottom)', scrub: 0.85}
       });
-      transition.fromTo(wide, {scale: 1}, {scale: 1.62, duration: 0.78}, 0);
+      transition.fromTo(overview, {scale: 1}, {scale: 1.62, duration: 0.78}, 0);
       transition.fromTo(close, {opacity: 0}, {opacity: 1, duration: 0.44, ease: 'sine.inOut'}, 0.37);
       transition.fromTo(detail, {scale: 1}, {scale: 1.18, duration: 0.64}, 0.36);
     });
@@ -106,24 +113,27 @@
   function disableMotion() {
     motion.revert();
     motion = null;
-    input.abort();
+    input?.abort();
+    input = null;
     for (const name of ['role', 'tabindex', 'aria-label']) grip.removeAttribute(name);
     for (const property of ['transform', 'opacity', '--pan-x', '--pan-y']) photo.style.removeProperty(property);
     for (const property of ['opacity', '--horizon-caption', '--horizon-measure']) horizon.style.removeProperty(property);
     about.prepend(horizon);
     coding.prepend(fractal);
-    sequence.classList.remove('cosmic-motion');
+    sequence.classList.remove('cosmic-motion', 'cosmic-pointer');
     closing.classList.remove('attention-motion');
   }
 
   function syncMode() {
-    const enabled = desktop.matches && root.dataset.motion === 'on';
-    if (enabled === Boolean(motion)) return;
-    if (enabled) enableMotion(); else disableMotion();
+    const enabled = motionPreference.matches && root.dataset.motion === 'on';
+    if (enabled === Boolean(motion) && (!enabled || wide === desktop.matches)) return;
+    if (motion) disableMotion();
+    if (enabled) enableMotion();
     requestAnimationFrame(() => ScrollTrigger.refresh());
   }
 
   new MutationObserver(syncMode).observe(root, {attributes: true, attributeFilter: ['data-motion']});
   desktop.addEventListener('change', syncMode);
+  motionPreference.addEventListener('change', syncMode);
   syncMode();
 })();
