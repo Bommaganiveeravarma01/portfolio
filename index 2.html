@@ -727,9 +727,374 @@ nav a:focus-visible { outline-offset: -1px; }
   .reader-controls { flex-shrink: 0; padding-block: .25rem; }
   .book-reader .reader-close { background: #f5f0e5 !important; }
 }
+/* This opening paints independently of the portfolio bundle. */
+  .portfolio-cover[hidden] { display: none; }
+  .portfolio-cover:not([hidden]) {
+    position: fixed;
+    z-index: 1000;
+    inset: 0;
+    overflow: hidden;
+    color: #a24431;
+    background: radial-gradient(ellipse at 28% 19%, #fff9ee, #efe5d6 80%);
+    pointer-events: none;
+    animation: cover-reveal 3s ease-in-out both;
+  }
+  .portfolio-cover::before {
+    position: absolute;
+    inset: clamp(.8rem, 2.1vw, 2rem);
+    border: 1px solid #8d67404d;
+    content: "";
+  }
+  .cover-name {
+    position: absolute;
+    inset: 46% 5% auto;
+    margin: 0;
+    transform: translateY(-50%);
+    text-align: center;
+    font: 400 clamp(3rem, min(10.7vw, 17svh), 9.6rem)/.9 Georgia, serif;
+    letter-spacing: -.075em;
+  }
+  .cover-name span { display: block; }
+  .cover-name span + span { margin-top: .13em; font-style: italic; }
+  .cover-person {
+    position: absolute;
+    bottom: 11%;
+    left: 0;
+    width: clamp(7.75rem, 22.5vw, 17rem);
+    height: auto;
+    aspect-ratio: 232 / 282;
+  }
+  .cover-panel {
+    position: absolute;
+    inset: 0;
+    border-left: 1px solid #51483f;
+    background: linear-gradient(90deg, #282727, #171719 12%, #1c1d1e 80%);
+    box-shadow: -.65rem 0 1.4rem #2b201633;
+  }
+  @media (max-aspect-ratio: 6 / 7) {
+    .cover-name { top: 31%; font-size: clamp(2rem, 12vw, 6.2rem); }
+    .cover-person { bottom: 16%; width: clamp(7.75rem, 32vw, 13rem); }
+  }
+  @keyframes cover-reveal {
+    0%, 81% { opacity: 1; visibility: visible; }
+    100% { opacity: 0; visibility: hidden; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .portfolio-cover:not([hidden]) { display: none; }
+  }
+  .cover-panel {
+    border-left: clamp(.55rem, 1.5vw, 1.25rem) solid #584232;
+    background: repeating-linear-gradient(90deg, #33241c, #271b16 5px, #2e2019 11px, #32231b 18px);
+  }
+  .cover-shelves {
+    position: absolute;
+    inset: 5% 0 6%;
+    display: grid;
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+  }
+  .cover-shelf {
+    position: relative;
+    border-bottom: clamp(.45rem, 1.3vmin, .8rem) solid #634a36;
+    box-shadow: inset 0 -5px 11px #140e0b, 0 3px 7px #100a07;
+  }
+  .cover-shelf::after {
+    position: absolute;
+    inset: var(--book-top, 29%) 0 0 clamp(.65rem, 2vw, 1.75rem);
+    background:
+      linear-gradient(0deg, transparent 9%, #f4dfb940 9% 10%, transparent 10% 14%, #f4dfb930 14% 15%, transparent 15% 81%, #f4dfb93b 81% 82%, transparent 82%),
+      repeating-linear-gradient(90deg, #6c4434 0 22px, #261c17 22px 26px, #364b43 26px 44px, #201a15 44px 47px,
+        #ad8960 47px 72px, #2c2119 72px 76px, #4c5344 76px 92px, #291c16 92px 96px,
+        #87513f 96px 124px, #2c2119 124px 129px, #b8a178 129px 150px, #2c2119 150px 155px);
+    box-shadow: inset 0 3px 7px #e7c99d26, inset 0 -5px 9px #160d09b0;
+    background-position: var(--book-offset, 0) 0;
+    content: "";
+  }
+  .cover-shelf:nth-child(2) { --book-top: 19%; --book-offset: 80px; }
+  .cover-shelf:nth-child(3) { --book-top: 35%; --book-offset: 35px; }
+  @media print { .portfolio-cover:not([hidden]) { display: none; } }
+
 </style>
 </head>
 <body>
+  <div class="portfolio-cover" aria-hidden="true" hidden>
+  <p class="cover-name"><span>Veera Varma</span><span>Bommagani</span></p>
+  <canvas class="cover-person" width="464" height="564"></canvas>
+  <div class="cover-panel">
+    <div class="cover-shelves">
+      <span class="cover-shelf"></span>
+      <span class="cover-shelf"></span>
+      <span class="cover-shelf"></span>
+    </div>
+  </div>
+</div>
+<script>
+  (() => {
+    const homeAnchors = ['', '#', '#home']
+    const cover = document.querySelector('.portfolio-cover')
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+    if (!homeAnchors.includes(location.hash) || reducedMotion.matches) {
+      cover.remove()
+      return
+    }
+    const person = cover.querySelector('.cover-person')
+    const panel = cover.querySelector('.cover-panel')
+    const pen = person.getContext('2d')
+    if (!pen) { cover.remove(); return }
+
+    const ink = '#302721'
+    const skin = '#efc29b'
+    pen.setTransform(2, 0, 0, 2, 0, 0)
+    pen.lineCap = 'round'
+    pen.lineJoin = 'round'
+
+    function shape(fill, trace, weight = 2.8) {
+      pen.beginPath()
+      trace()
+      pen.fillStyle = fill
+      pen.fill()
+      if (weight > 0) {
+        pen.strokeStyle = ink
+        pen.lineWidth = weight
+        pen.stroke()
+      }
+    }
+
+    function line(points, width, color) {
+      pen.beginPath()
+      pen.moveTo(...points[0])
+      for (const point of points.slice(1)) pen.lineTo(...point)
+      pen.lineWidth = width
+      pen.strokeStyle = color
+      pen.stroke()
+    }
+
+    function limb(points, width, color) {
+      line(points, width + 5, ink)
+      line(points, width, color)
+    }
+
+    function shoe([x, y, angle], color) {
+      pen.save()
+      pen.translate(x, y)
+      pen.rotate(angle)
+      shape(color, () => {
+        pen.moveTo(-9, -7)
+        pen.quadraticCurveTo(2, -12, 6, -4)
+        pen.lineTo(21, 1)
+        pen.quadraticCurveTo(27, 2, 25, 9)
+        pen.lineTo(-13, 9)
+        pen.quadraticCurveTo(-14, -3, -9, -7)
+        pen.closePath()
+      })
+      line([[-12, 5], [23, 5]], 1.7, ink)
+      pen.restore()
+    }
+
+    const strideLength = 106
+    const blend = (from, to, fraction) => from + (to - from) * fraction
+
+    function footAt(cycle, plantedX, base, amount) {
+      const phase = cycle % 1
+      const stance = .6
+      const swing = Math.max(0, (phase - stance) / (1 - stance))
+      const lift = Math.sin(swing * Math.PI)
+      // In the planted part of a step the foot moves back by exactly the body's travel.
+      const planted = (stance / 2 - phase) * strideLength
+      const stepping = blend(-stance / 2, stance / 2, swing * swing * (3 - 2 * swing)) * strideLength
+      return [
+        blend(plantedX, base + (swing ? stepping : planted), amount),
+        254 - lift * 19 * amount,
+        Math.sin(swing * 2 * Math.PI) * .27 * amount
+      ]
+    }
+
+    function drawPerson(pose, distance) {
+      const cycle = distance / strideLength
+      const rearFoot = footAt(cycle + .57, 61, 84, pose.step)
+      const frontFoot = footAt(cycle + .07, 127, 105, pose.step)
+      const rise = pose.crouch - Math.sin(cycle * 2 * Math.PI) ** 2 * pose.step * 5
+      const cosine = Math.cos(pose.lean)
+      const sine = Math.sin(pose.lean)
+      const attach = (x, y) => {
+        const dx = x - 107
+        const dy = y - 181
+        return [107 + dx * cosine - dy * sine, 181 + rise + dx * sine + dy * cosine]
+      }
+      const backPalm = [blend(151, 222, pose.grip), blend(169, 132, pose.grip)]
+      const frontPalm = [blend(164, 224, pose.grip), blend(173, 109, pose.grip)]
+      pen.clearRect(0, 0, 232, 282)
+
+      shape('#513d2a24', () => pen.ellipse(92, 265, 76, 5, 0, 0, Math.PI * 2), 0)
+
+      function leg(hip, foot, width, cloth, leather) {
+        const ankle = foot.slice(0, 2)
+        const knee = [(hip[0] + ankle[0]) / 2 + 8 + (254 - ankle[1]) / 2,
+          (hip[1] + ankle[1]) / 2]
+        limb([hip, knee, ankle], width, cloth)
+        shoe(foot, leather)
+      }
+      leg(attach(96, 181), rearFoot, 16, '#4b5850', '#c6b59a')
+      leg(attach(115, 184), frontFoot, 18, '#69746a', '#faf0dc')
+
+      const farShoulder = attach(150, 112)
+      limb([farShoulder, [blend(151, 178, pose.grip), blend(146, 134, pose.grip)], backPalm], 10, '#cd997b')
+      shape('#cb997c', () => {
+        pen.roundRect(backPalm[0] - 5, backPalm[1] - 10, 11, 20, 4)
+      })
+
+      pen.save()
+      pen.translate(107, 181 + rise)
+      pen.rotate(pose.lean)
+      pen.translate(-107, -181)
+      shape(skin, () => {
+        pen.moveTo(151, 92)
+        pen.lineTo(171, 99)
+        pen.lineTo(164, 119)
+        pen.lineTo(143, 112)
+        pen.closePath()
+      })
+      shape('#b65e43', () => {
+        pen.moveTo(144, 103)
+        pen.quadraticCurveTo(159, 103, 173, 115)
+        pen.quadraticCurveTo(148, 145, 124, 184)
+        pen.quadraticCurveTo(106, 188, 87, 176)
+        pen.quadraticCurveTo(101, 146, 125, 116)
+        pen.quadraticCurveTo(134, 105, 144, 103)
+        pen.closePath()
+      })
+      line([[96, 168], [107, 174], [125, 176]], 2, '#75372c')
+      line([[124, 136], [118, 146], [115, 155]], 1.7, '#75372c')
+
+      shape(skin, () => {
+        pen.moveTo(148, 65)
+        pen.bezierCurveTo(149, 43, 171, 37, 185, 51)
+        pen.quadraticCurveTo(193, 58, 193, 68)
+        pen.lineTo(203, 77)
+        pen.lineTo(194, 82)
+        pen.quadraticCurveTo(192, 99, 173, 103)
+        pen.bezierCurveTo(156, 103, 145, 87, 148, 65)
+        pen.closePath()
+      })
+      shape('#44352c', () => {
+        pen.moveTo(146, 80)
+        pen.bezierCurveTo(135, 69, 140, 51, 151, 45)
+        pen.bezierCurveTo(154, 33, 175, 32, 183, 42)
+        pen.quadraticCurveTo(197, 43, 195, 57)
+        pen.quadraticCurveTo(183, 63, 169, 58)
+        pen.quadraticCurveTo(165, 76, 156, 81)
+        pen.quadraticCurveTo(151, 70, 146, 80)
+        pen.closePath()
+      })
+      line([[177, 73], [185, 71]], 2.1, ink)
+      line([[180, 88], [190, 87]], 1.6, '#854a3b')
+      pen.restore()
+
+      const nearShoulder = attach(148, 114)
+      limb([nearShoulder, [blend(147, 179, pose.grip), blend(145, 120 + pose.crouch * .5, pose.grip)], frontPalm], 11, skin)
+      limb([nearShoulder, attach(162, 116)], 17, '#ba6348')
+      shape(skin, () => {
+        pen.roundRect(frontPalm[0] - 6, frontPalm[1] - 11, 12, 22, 5)
+      })
+      line([[frontPalm[0] - 3, frontPalm[1] - 5], [frontPalm[0] + 3, frontPalm[1] - 5]], 1.2, '#976a51')
+    }
+
+    const pushPoses = [
+      // Brace, load the knees, then commit the first push.
+      { time: 0, slide: 0, exit: 0, step: 0, lean: -.13, crouch: 0, grip: 1 },
+      { time: 100, slide: .004, exit: 0, step: 0, lean: .03, crouch: 7, grip: 1 },
+      { time: 200, slide: .025, exit: 0, step: .15, lean: .13, crouch: 8, grip: 1 },
+      // Shift weight and alternate planted feet while driving the panel.
+      { time: 350, slide: .16, exit: 0, step: .8, lean: .09, crouch: 3, grip: 1 },
+      { time: 520, slide: .35, exit: 0, step: 1, lean: .05, crouch: 1, grip: 1 },
+      { time: 680, slide: .53, exit: 0, step: 1, lean: .11, crouch: 5, grip: 1 },
+      { time: 840, slide: .70, exit: 0, step: 1, lean: .06, crouch: 2, grip: 1 },
+      { time: 1010, slide: .88, exit: 0, step: 1, lean: .09, crouch: 4, grip: 1 },
+      // The panel clears the screen, the hands release, and the character steps through.
+      { time: 1160, slide: .996, exit: 0, step: 1, lean: .02, crouch: 1, grip: 1 },
+      { time: 1260, slide: 1, exit: .27, step: 1, lean: -.09, crouch: 0, grip: .55 },
+      { time: 1380, slide: 1, exit: .64, step: 1, lean: -.18, crouch: -2, grip: .1 },
+      { time: 1500, slide: 1, exit: 1, step: 1, lean: -.21, crouch: -2, grip: 0 }
+    ]
+    const frameRate = 30
+    const motionDuration = 2400
+    const poseDuration = pushPoses.at(-1).time
+    const lastFrame = motionDuration * frameRate / 1000
+
+    function poseAt(time) {
+      const end = pushPoses.findIndex(pose => pose.time > time)
+      if (end < 0) return pushPoses.at(-1)
+      const before = pushPoses[end - 1]
+      const after = pushPoses[end]
+      const fraction = (time - before.time) / (after.time - before.time)
+      return {
+        slide: blend(before.slide, after.slide, fraction),
+        exit: blend(before.exit, after.exit, fraction),
+        step: blend(before.step, after.step, fraction),
+        lean: blend(before.lean, after.lean, fraction),
+        crouch: blend(before.crouch, after.crouch, fraction),
+        grip: blend(before.grip, after.grip, fraction)
+      }
+    }
+
+    let viewportWidth
+    let personWidth
+    function measure() {
+      viewportWidth = cover.clientWidth
+      personWidth = person.getBoundingClientRect().width
+    }
+
+    function render(frameNumber) {
+      const pose = poseAt(frameNumber / lastFrame * poseDuration)
+      const start = Math.max(viewportWidth * .24, personWidth * .9)
+      const edge = blend(start, viewportWidth + 42, pose.slide)
+      const actor = edge + personWidth * pose.exit
+      const distance = (actor - start) * 232 / personWidth
+      drawPerson(pose, distance)
+      person.style.transform = 'translate3d(' + (actor - personWidth * 225 / 232) + 'px, 0, 0)'
+      panel.style.transform = 'translate3d(' + edge + 'px, 0, 0)'
+    }
+
+    let animation
+    let renderedFrame = 0
+    const resize = () => {
+      measure()
+      render(renderedFrame)
+    }
+    const finish = () => {
+      cover.remove()
+      cancelAnimationFrame(animation)
+      clearTimeout(deadline)
+      window.removeEventListener('resize', resize)
+      document.removeEventListener('pointerdown', finish, true)
+      document.removeEventListener('keydown', onKey)
+      window.removeEventListener('pagehide', finish)
+      reducedMotion.removeEventListener('change', finish)
+    }
+    const onKey = event => {
+      if (event.key === 'Escape' || event.key === 'Tab') finish()
+    }
+
+    cover.hidden = false
+    resize()
+    const started = performance.now()
+    function frame(now) {
+      const frameNumber = Math.min(lastFrame, Math.max(0, Math.floor((now - started) * frameRate / 1000)))
+      if (frameNumber !== renderedFrame) {
+        renderedFrame = frameNumber
+        render(frameNumber)
+      }
+      if (frameNumber < lastFrame) animation = requestAnimationFrame(frame)
+    }
+    animation = requestAnimationFrame(frame)
+    const deadline = setTimeout(finish, 3050)
+    cover.addEventListener('animationend', finish, { once: true })
+    window.addEventListener('resize', resize)
+    document.addEventListener('pointerdown', finish, true)
+    document.addEventListener('keydown', onKey)
+    window.addEventListener('pagehide', finish)
+    reducedMotion.addEventListener('change', finish)
+  })()
+</script>
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="header-inner">
